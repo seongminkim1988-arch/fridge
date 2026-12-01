@@ -4,8 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>우리집 냉장고 & 유안이 식단</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-:root{--bg:#fdf8f3;--card:#fff;--ink:#3b3530;--sub:#8a7f75;--line:#efe6dc;--main:#ff8a65;--main2:#ffd3c2;--mint:#4db6ac;--mint2:#d9f2ef;--red:#e53935;--red2:#ffe3e1;--org:#fb8c00;--org2:#fff0d9;--yel:#f9c74f;--blue:#5c8df6;--blue2:#e6eeff}
+:root{--bg:#fdf8f3;--card:#fff;--ink:#3b3530;--sub:#8a7f75;--line:#efe6dc;--main:#ff8a65;--main2:#ffd3c2;--mint:#4db6ac;--mint2:#d9f2ef;--red:#e53935;--red2:#ffe3e1;--org:#fb8c00;--org2:#fff0d9;--yel:#f9c74f;--blue:#5c8df6}
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
 header{background:linear-gradient(135deg,#ffb199,#ff8a65);color:#fff;padding:18px 16px 14px}
@@ -26,7 +29,7 @@ section{display:none}section.on{display:block}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 input,select,textarea{font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--main2);border-color:var(--main)}
-button.b{border:0;border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer;background:#f3ece5;color:var(--ink)}
+button.b,label.b{border:0;border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer;background:#f3ece5;color:var(--ink);display:inline-block}
 button.b.p{background:var(--main);color:#fff;font-weight:700}
 button.b.m{background:var(--mint);color:#fff}
 button.b.s{padding:6px 10px;font-size:13px}
@@ -69,10 +72,9 @@ button.b:active{transform:scale(.97)}
 .dh .sat{color:var(--blue)}.dh .sun{color:var(--red)}
 .slot{padding:8px 10px;border-top:1px solid var(--line);font-size:13px;position:relative}
 .slot.dc{background:#f7f7f9;color:#666}
-.slot.home{background:#fff}
 .slot .sl{font-size:11px;font-weight:700;color:var(--sub);margin-bottom:2px}
 .slot.home .sl{color:var(--main)}
-.slot .sm{line-height:1.4}
+.slot .sm{line-height:1.4;padding-right:40px}
 .slot.home .sm{font-weight:600}
 .slot .why{font-size:11px;color:var(--mint);margin-top:3px;line-height:1.35}
 .slot .sa{position:absolute;top:5px;right:6px;display:flex;gap:2px}
@@ -92,22 +94,26 @@ button.b:active{transform:scale(.97)}
 .shop .nm{flex:1}.shop .nm span{display:block;font-size:12px;color:var(--sub)}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;z-index:50;padding:14px}
 #modal.on{display:flex}
-#modal .box{background:#fff;border-radius:16px;max-width:520px;width:100%;max-height:86vh;overflow:auto;padding:18px}
+#modal .box,#gate .box{background:#fff;border-radius:16px;max-width:520px;width:100%;max-height:86vh;overflow:auto;padding:18px}
 #modal label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
 #modal input,#modal select,#modal textarea{width:100%}
+#gate{position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;z-index:80;padding:16px;text-align:center}
+#gate.on{display:flex}
+#gate h2{margin:0 0 10px}
 .cand{padding:9px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;cursor:pointer}
 .cand:hover{border-color:var(--main)}
 .cand small{display:block;color:var(--sub);font-size:12px}
-#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;display:none;z-index:60}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;display:none;z-index:90}
 .alg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px}
 .alg label{font-size:13px;display:flex;gap:5px;align-items:center;background:#faf5ef;border-radius:8px;padding:6px 8px;cursor:pointer}
+.sync{display:inline-block;background:rgba(255,255,255,.25);border-radius:999px;padding:1px 8px;margin-left:6px}
 @media print{header,nav,#alertBar,.noprint,.slot .sa{display:none!important}section{display:none!important}#tab-plan{display:block!important}.week{grid-template-columns:repeat(7,1fr)!important}.day{break-inside:avoid}body{background:#fff;font-size:11px}.card{box-shadow:none;padding:0}}
 </style>
 </head>
 <body>
 <header>
   <h1>🧊 우리집 냉장고 & 🍚 <span id="hName">유안이</span> 식단</h1>
-  <p id="hSub"></p>
+  <p><span id="hSub"></span><span class="sync" id="hSync"></span></p>
 </header>
 <div id="alertBar" onclick="go('fridge');setFilter('alert')"></div>
 <nav>
@@ -149,7 +155,6 @@ button.b:active{transform:scale(.97)}
     <h3>자주 사는 재료 (탭하면 자동 입력)</h3>
     <div class="chips" id="quickChips"></div>
   </div>
-
   <div class="card">
     <h2>📦 냉장고 재고</h2>
     <div class="stat" id="fStat"></div>
@@ -168,15 +173,15 @@ button.b:active{transform:scale(.97)}
         <button class="b s" onclick="moveWeek(-7)">◀ 이전 주</button>
         <b id="weekLabel"></b>
         <button class="b s" onclick="moveWeek(7)">다음 주 ▶</button>
-        <button class="b s" onclick="curWeek=mondayOf(today());renderPlan()">이번 주</button>
+        <button class="b s" onclick="curWeek=mondayOf(today());renderPlan();renderShop()">이번 주</button>
       </div>
       <div class="row">
         <button class="b s m" onclick="regenWeek()">🔄 남은 날 다시 짜기</button>
         <button class="b s" onclick="window.print()">🖨️ 인쇄</button>
       </div>
     </div>
-    <div class="legend"><span>🏠 집에서 먹는 식사 (자동 추천)</span><span>🏫 어린이집 식단</span><span>🔄 다른 메뉴로 바꾸기</span><span>📋 직접 고르기</span><span>✏️ 어린이집 식단 입력/수정</span></div>
-    <div class="tip">👶 <b>19개월 식단 기준</b> · 집 식단은 같은 날 어린이집 점심의 주 단백질(소·돼지·닭·생선·해물)과 겹치지 않게, 최근 4일 안에 먹은 메뉴는 피하고, 냉장고에 있는(특히 유통기한 임박) 재료를 우선 사용해요. 간은 최소로, 고기·면은 잘게 잘라 주세요.</div>
+    <div class="legend"><span>🏠 집 식사 (자동 추천)</span><span>🏫 어린이집 식단</span><span>🔄 다른 메뉴</span><span>📋 직접 고르기</span><span>✏️ 어린이집 식단 수정</span></div>
+    <div class="tip">👶 <b>19개월 식단 기준</b> · 집 식단은 같은 날 어린이집 점심의 주 단백질(소·돼지·닭·오리·생선·해물)과 겹치지 않게, 최근 4일 안에 먹은 메뉴는 피하고, 냉장고에 있는(특히 유통기한 임박) 재료를 우선 사용해요. 간은 최소로, 고기·면은 잘게 잘라 주세요.</div>
     <div class="week" id="weekGrid"></div>
   </div>
 </section>
@@ -184,40 +189,45 @@ button.b:active{transform:scale(.97)}
 <section id="tab-shop">
   <div class="card">
     <h2>🛒 이번 주 장보기 목록</h2>
-    <div class="muted" style="margin-bottom:10px">오늘부터 이번 주 일요일까지 집 식단에 필요한데 냉장고에 없는 재료예요. <b>🧊 넣기</b>를 누르면 구매 후 바로 냉장고에 등록됩니다.</div>
+    <div class="muted" style="margin-bottom:10px">오늘부터 이번 주 일요일까지 집 식단에 필요한데 냉장고에 없는 재료예요. <b>🧊 넣기</b>를 누르면 바로 냉장고에 등록돼요.</div>
     <div id="shopList"></div>
   </div>
 </section>
 
 <section id="tab-set">
   <div class="grid2">
-    <div class="card">
-      <h2>👶 아이 정보</h2>
-      <label class="muted">이름</label><br><input id="sName" style="width:100%" oninput="saveSet()"><br><br>
-      <label class="muted">생년월일 (입력하면 개월 수 자동 계산)</label><br><input id="sBirth" type="date" style="width:100%" onchange="saveSet()"><br><br>
-      <label class="row"><input type="checkbox" id="sSat" onchange="saveSet();regenWeek(true)"> 토요일에도 어린이집 등원해요</label><br>
-      <label class="muted">유통기한 "임박" 기준</label><br>
-      <select id="sWarn" onchange="saveSet();renderAll()"><option value="1">1일 이내</option><option value="2">2일 이내</option><option value="3">3일 이내</option><option value="5">5일 이내</option></select>
-      <h3>🚫 알레르기 / 제외 식품</h3>
-      <div class="muted" style="margin-bottom:6px">체크한 식품이 들어간 메뉴는 추천에서 빠져요.</div>
-      <div class="alg" id="sAlg"></div>
+    <div>
+      <div class="card">
+        <h2>☁️ 가족 공유</h2>
+        <div id="cloudBox" class="muted"></div>
+      </div>
+      <div class="card">
+        <h2>👶 아이 정보</h2>
+        <label class="muted">이름</label><br><input id="sName" style="width:100%" onchange="saveSet()"><br><br>
+        <label class="muted">생년월일 (입력하면 개월 수 자동 계산)</label><br><input id="sBirth" type="date" style="width:100%" onchange="saveSet()"><br><br>
+        <label class="row"><input type="checkbox" id="sSat" onchange="saveSet();regenWeek(true)"> 토요일에도 어린이집 등원해요</label><br>
+        <label class="muted">유통기한 "임박" 기준</label><br>
+        <select id="sWarn" onchange="saveSet();renderAll()"><option value="1">1일 이내</option><option value="2">2일 이내</option><option value="3">3일 이내</option><option value="5">5일 이내</option></select>
+        <h3>🚫 알레르기 / 제외 식품</h3>
+        <div class="muted" style="margin-bottom:6px">체크한 식품이 들어간 메뉴는 추천에서 빠져요.</div>
+        <div class="alg" id="sAlg"></div>
+      </div>
     </div>
     <div>
       <div class="card">
         <h2>🏫 어린이집 식단 입력</h2>
-        <div class="muted" style="margin-bottom:8px">11월 한울어린이집 식단은 이미 들어가 있어요. 하루씩 고치려면 날짜를 골라 입력하세요.</div>
+        <div class="muted" style="margin-bottom:8px">11월·12월 한울어린이집 식단은 이미 들어가 있어요. 하루씩 고치려면 날짜를 골라 입력하세요.</div>
         <div class="row"><input type="date" id="dcDate"><button class="b m" onclick="editDC(document.getElementById('dcDate').value)">하루 입력/수정</button></div>
         <h3>📥 한 달 식단 한 번에 넣기</h3>
-        <div class="muted" style="margin-bottom:6px">한 줄에 하루씩 <b>날짜 | 오전간식 | 점심 | 오후간식</b> 형식으로 붙여넣으세요. 날짜는 12/1 또는 2026-12-01 모두 돼요.</div>
-        <textarea id="bulkDC" rows="8" style="width:100%" placeholder="12/1 | 호상요구르트 | 흑미밥, 소고기미역국, 두부조림, 배추김치 | 찐고구마&#10;12/2 | 배, 우유 | 수수밥, 된장국, 닭찜, 시금치나물, 깍두기 | 치즈빵"></textarea>
+        <div class="muted" style="margin-bottom:6px">한 줄에 하루씩 <b>날짜 | 오전간식 | 점심 | 오후간식</b> 형식으로 붙여넣으세요. 가족 공유가 켜져 있으면 모든 기기에 함께 반영돼요.</div>
+        <textarea id="bulkDC" rows="8" style="width:100%" placeholder="1/2 | 호상요구르트 | 흑미밥, 소고기미역국, 두부조림, 배추김치 | 찐고구마"></textarea>
         <div class="row" style="margin-top:8px"><button class="b p" onclick="bulkImportDC()">한 번에 넣기</button><span class="muted" id="bulkMsg"></span></div>
       </div>
       <div class="card">
         <h2>🔔 알림 & 백업</h2>
         <div class="row" style="margin-bottom:8px"><button class="b" onclick="askNotify()">브라우저 알림 켜기</button><span class="muted" id="notiState"></span></div>
-        <div class="muted" style="margin-bottom:10px">이 페이지를 열 때 하루 1번, 임박·지난 재료를 알림으로 알려줘요.</div>
-        <div class="row"><button class="b" onclick="exportData()">💾 백업 내보내기</button><label class="b" style="cursor:pointer">📂 백업 불러오기<input type="file" accept=".json" style="display:none" onchange="importData(this)"></label></div>
-        <div class="muted" style="margin-top:10px">데이터는 이 브라우저에 저장돼요. 다른 기기로 옮길 때는 백업 파일을 사용하세요.</div>
+        <div class="muted" style="margin-bottom:10px">이 페이지를 열 때 하루 1번, 임박·지난 재료를 알림으로 알려줘요. (기기별 설정)</div>
+        <div class="row"><button class="b" onclick="exportData()">💾 백업 내보내기</button><label class="b">📂 백업 불러오기<input type="file" accept=".json" style="display:none" onchange="importData(this)"></label></div>
         <div class="row" style="margin-top:12px"><button class="b s" onclick="loadSample()">예시 재료 넣어보기</button><button class="b s" style="color:var(--red)" onclick="resetAll()">전체 초기화</button></div>
       </div>
     </div>
@@ -227,10 +237,32 @@ button.b:active{transform:scale(.97)}
 
 <datalist id="dlNames"></datalist>
 <div id="modal" onclick="if(event.target.id==='modal')closeModal()"><div class="box" id="mbox"></div></div>
+<div id="gate"><div class="box">
+  <h2>🧊 우리집 냉장고 & 🍚 유안이 식단</h2>
+  <p id="gateMsg">불러오는 중…</p>
+  <div class="row" style="justify-content:center"><button id="gateBtn" class="b p" style="display:none" onclick="login()">Google 계정으로 로그인</button></div>
+  <p class="muted" style="margin-top:14px">💡 카카오톡·네이버 앱 안에서 열면 Google 로그인이 막혀요.<br>크롬·사파리·삼성 인터넷에서 열어 주세요.</p>
+</div></div>
 <div id="toast"></div>
-
 <script>
-/* ===== 어린이집 식단 (매달 아래에 추가해도 됨: 모든 기기 공통 적용) ===== */
+/* =====================================================================
+   ① Firebase 설정 — Firebase 콘솔에서 복사한 firebaseConfig 를 아래 null 자리에 붙여넣으세요.
+      예) const FIREBASE_CONFIG = { apiKey:"...", authDomain:"...", projectId:"...", ... };
+      null 로 두면 공유 없이 이 기기에만 저장하는 모드로 동작합니다.
+   ===================================================================== */
+const FIREBASE_CONFIG = // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyB7Fajr3VdUHqvYDMtvjiVGdD2SAPyGmgA",
+  authDomain: "yuan-fridge.firebaseapp.com",
+  projectId: "yuan-fridge",
+  storageBucket: "yuan-fridge.firebasestorage.app",
+  messagingSenderId: "688859497543",
+  appId: "1:688859497543:web:d559b113d0d60f9b495d62",
+  measurementId: "G-3W3QZP4N22"
+};
+const HOME_ID = 'yuan-home';   // 가족 공용 데이터 이름 (바꿀 필요 없음)
+
+/* ===== 어린이집 식단 (11월) ===== */
 const DC = {
 '2026-11-02':{am:'호상요구르트',lunch:'수수밥, 근대맑은국, 소불고기, 애호박나물, 배추김치',pm:'찐감자, 결명자차'},
 '2026-11-03':{am:'배, 우유',lunch:'흑미밥, 돈육청국장국, 달걀말이, 느타리버섯볶음, 배추김치',pm:'치즈주먹밥'},
@@ -258,10 +290,35 @@ const DC = {
 '2026-11-28':{am:'두유미숫가루',lunch:'오므라이스, 부추장국, 배추김치',pm:''},
 '2026-11-30':{am:'호상요구르트',lunch:'찹쌀현미밥, 소고기무국, 두부구이*양념장, 비타민나물, 배추김치',pm:'찐감자, 메밀차'}
 };
-/* 매달 식단을 모든 기기에 공통 적용하려면, 아래 따옴표(``) 사이에 '날짜 | 오전간식 | 점심 | 오후간식' 줄을 붙여넣으세요. */
+/* ===== 어린이집 식단 (12월~) : 매달 아래 따옴표 사이에 '날짜 | 오전간식 | 점심 | 오후간식' 줄을 추가하세요 ===== */
 const DC_TEXT = `
+12/1 | 단감, 우유 | 찹쌀현미밥, 시래기된장국, 돈육찹스테이크, 애호박나물, 배추김치 | 김가루주먹밥
+12/2 | 크림스프 | 닭살하이라이스, 코울슬로, 배추김치, 바나나1/3 | 찐빵, 우유
+12/3 | 오이, 치즈 | 흑미밥, 아욱된장국, 소불고기, 브로콜리무침, 배추김치 | 오일스파게티
+12/4 | 키위 | 차조밥, 느타리버섯국, 달걀찜, 어묵볶음, 배추김치 | 크로와상, 우유
+12/5 | 자른방울토마토 | 두부소보로비빔밥, 우동국, 배추김치 |
+12/7 | 쌀떡뻥, 우유 | 수수밥, 안매운김칫국, 오리주물럭, 감자조림, 깍두기 | 찐단호박, 결명자차
+12/8 | 오렌지, 우유 | 차조밥, 청국장국, 고등어구이, 청포묵무침, 배추김치 | 비건볶음쌀국수
+12/9 | 들깨죽 | 소고기채소(애호박,양파)볶음밥, 달걀국, 우엉조림, 배추김치, 사과1/4 | 버터스틱빵, 우유
+12/10 | 데친당근, 치즈 | 현미밥, 미역국, 안동찜닭, 섬초무침, 배추김치 | 채소고로케
+12/11 | 배 | 기장밥, 가지된장국, 돈육살구이, 양배추찜*쌈장, 깍두기 | 치즈빵, 우유
+12/12 | 오트밀죽 | 치즈크림리조또, 과일(단감,바나나)샐러드, 배추김치 |
+12/14 | 호상요구르트 | 찹쌀현미밥, 팽이버섯국, 소고기장조림, 콩나물무침, 배추김치 | 찐고구마, 우엉차
+12/15 | 사과, 우유 | 흑미밥, 갈은황태국, 달걀말이, 연근조림, 배추김치 | 수제비
+12/16 | 옥수수스프 | 제육간장덮밥, 군만두, 오이무침, 깍두기 | 모닝빵, 우유
+12/17 | 자른토마토, 치즈 | 차조밥, 감자맑은국, 소고기파프리카볶음, 봄동나물, 깍두기 | 자장면
+12/18 | 단감 | 수수밥, 닭곰탕, 두부부침*양념장, 김자반, 배추김치 | 롤빵, 우유
+12/19 | 쌀떡뻥, 현미차 | 참치마요덮밥, 미소장국, 배추김치 |
+12/21 | 쌀떡뻥, 우유 | 차조밥, 무채국, 돈육두루치기, 유채나물, 배추김치 | 찐감자, 보리차
+12/22 | 바나나, 우유 | 현미밥, 애호박된장국, 두부가지조림, 잔멸치볶음, 배추김치 | 미니우동
+12/23 | 장국죽 | 해물굴소스볶음밥, 실파국, 스크램블에그, 치커리감귤무침, 깍두기 | 마들렌, 우유
+12/24 | 데친브로콜리, 치즈 | 기장밥, 얼갈이된장국, 닭갈새송이볶음, 숙주나물, 깍두기 | 유부주먹밥
+12/26 | 두유미숫가루 | 칼국수, 동그랑땡, 배추김치 |
+12/28 | 호상요구르트 | 흑미밥, 백순두부국, 자른메추리알조림, 파래무침, 배추김치 | 찐고구마, 메밀차
+12/29 | 귤, 우유 | 차조밥, 갈은건새우된장국, 돼지고기수육, 무생채, 배추김치 | 잔치국수
+12/30 | 당근스프 | 닭갈비덮밥, 콩나물국, 도토리묵무침, 배추김치 | 후레쉬번, 우유
+12/31 | 파프리카, 치즈 | 수수밥, 근대맑은국, 소고기당면볶음, 시금치나물, 깍두기 | 모둠어묵탕
 `;
-
 const R = [
 {n:'소고기 애호박 진밥죽',t:'b',i:['소고기','애호박','쌀']},
 {n:'닭고기 채소죽',t:'b',i:['닭고기','당근','양파','쌀']},
@@ -339,32 +396,31 @@ const R = [
 {n:'미니 계란빵',t:'s',i:['달걀','밀가루','우유']},
 {n:'오트밀 바나나 쿠키(무설탕)',t:'s',i:['오트밀','바나나']}
 ];
-
 const ALIAS = {
 '소고기':['소고기','쇠고기','소불고기','사태','한우','우둔','홍두깨'],
-'돼지고기':['돼지','돈육','돈가스','수육','동그랑땡','삼겹','목살','앞다리'],
+'돼지고기':['돼지','돈육','돈가스','수육','동그랑땡','삼겹','목살','앞다리','제육'],
 '닭고기':['닭','치킨'],
 '오리고기':['오리'],
 '달걀':['달걀','계란','에그','오므라이스'],
 '메추리알':['메추리알'],
 '대구':['대구'],'연어':['연어'],'삼치':['삼치'],
-'생선류':['생선','가자미','멸치','황태','어묵','고등어'],
+'생선류':['생선','가자미','멸치','황태','어묵','고등어','참치'],
 '새우':['새우','해물'],
 '두부':['두부','유부'],'순두부':['순두부'],
-'무':['무국','무채','무나물','무조림','소고기무'],
+'무':['무국','무채','무나물','무조림','소고기무','무생채'],
 '배추':['배추맑은','배춧국','배추국','배추찜','배추된장'],
 '김':['김','김가루','김자반'],
-'버섯':['버섯','느타리','팽이','표고','양송이'],
+'버섯':['버섯','느타리','팽이','표고','양송이','새송이'],
 '요거트':['요거트','요구르트'],
 '배':['배'],'귤':['귤']
 };
+const EXACT_ALIAS = ['배','김','무','귤'];
 const PROT = {'소고기':'beef','돼지고기':'pork','닭고기':'chicken','오리고기':'duck','대구':'fish','연어':'fish','삼치':'fish','생선류':'fish','새우':'shrimp','두부':'tofu','순두부':'tofu','달걀':'egg','메추리알':'egg'};
 const PLABEL = {beef:'소고기',pork:'돼지고기',chicken:'닭고기',duck:'오리',fish:'생선',shrimp:'해물',tofu:'두부',egg:'달걀'};
 const MAJOR = ['beef','pork','chicken','duck','fish','shrimp'];
 const DT = ['미역국','된장국','무국','콩나물국','달걀국','볶음밥','덮밥','국수','우동','칼국수','스프','수프','죽','카레','짜장','리조또','파스타','스테이크'];
 const ALLERGENS = ['','난류','우유','메밀','땅콩','대두','밀','고등어','게','새우','돼지고기','복숭아','토마토','아황산','호두','닭고기','쇠고기','오징어','조개류','잣'];
 const ALG = {'달걀':[1],'메추리알':[1],'우유':[2],'치즈':[2],'요거트':[2],'식빵':[6,2],'모닝빵':[6,2],'파스타':[6],'우동면':[6],'밀가루':[6],'된장':[5],'두부':[5],'순두부':[5],'두유':[5],'돼지고기':[10],'닭고기':[15],'소고기':[16],'새우':[9],'토마토':[12]};
-
 const SHELF = {
 '우유':['유제품','냉장',7,0],'요거트':['유제품','냉장',10,0],'요구르트':['유제품','냉장',10,0],'치즈':['유제품','냉장',30,0],'버터':['유제품','냉장',60,180],'두유':['유제품','실온',90,0],
 '달걀':['달걀·두부','냉장',21,0],'계란':['달걀·두부','냉장',21,0],'메추리알':['달걀·두부','냉장',14,0],'두부':['달걀·두부','냉장',5,0],'순두부':['달걀·두부','냉장',5,0],
@@ -380,15 +436,111 @@ const SHELF = {
 const CAT_EMO = {'유제품':'🥛','달걀·두부':'🥚','육류':'🥩','해산물':'🐟','채소':'🥦','과일':'🍎','빵·곡류':'🍞','간식':'🍪','건어물·양념':'🧂','이유식':'🍼','기타':'📦'};
 const QUICK = ['우유','요거트','치즈','달걀','두부','소고기','닭고기','돼지고기','대구','연어','애호박','당근','양파','감자','고구마','브로콜리','시금치','바나나','사과','귤','딸기','식빵','이유식 큐브'];
 
-const KEY = 'babyFridgeDashboard_v1';
-let S = load();
-function load(){
-  try{const s=JSON.parse(localStorage.getItem(KEY));if(s)return Object.assign(defState(),s);}catch(e){}
-  return defState();
-}
-function defState(){return {items:[],plans:{},dcEdit:{},shopChecked:{},settings:{name:'유안이',birth:'',satAttend:false,warn:3,allergies:[]},lastNotify:''};}
-function save(){localStorage.setItem(KEY,JSON.stringify(S));}
+/* ================= 상태 & 저장 ================= */
+const KEY='babyFridgeDashboard_v1', DEVKEY='babyFridgeDevice_v1', PREKEY='babyFridgePreCloud_v1';
+const SYNC_MAPS=['plans','dcEdit','shopChecked'];
+function defState(){return {items:[],plans:{},dcEdit:{},shopChecked:{},settings:{name:'유안이',birth:'',satAttend:false,warn:3,allergies:[]}};}
+let S=(()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s)return Object.assign(defState(),s);}catch(e){}return defState();})();
+let DEV=(()=>{try{return JSON.parse(localStorage.getItem(DEVKEY))||{};}catch(e){return {};}})();
+function saveDev(){localStorage.setItem(DEVKEY,JSON.stringify(DEV));}
+function save(){localStorage.setItem(KEY,JSON.stringify(S)); if(cloud.ready) schedulePush();}
 
+/* ================= ☁️ Firebase 가족 공유 ================= */
+const cloud={on:!!FIREBASE_CONFIG,ready:false,user:null,ref:null,unsub:null,base:null,timer:null,state:'local'};
+const clone=o=>JSON.parse(JSON.stringify(o));
+function itemsMap(arr){const m={};(arr||[]).forEach(it=>m[it.id]=it);return m;}
+function snapshotOf(st){return {items:itemsMap(st.items),plans:clone(st.plans),dcEdit:clone(st.dcEdit),shopChecked:clone(st.shopChecked),settings:clone(st.settings)};}
+function pruneOld(){const lim=addDays(today(),-60);for(const d of Object.keys(S.plans))if(d<lim)delete S.plans[d];for(const k of Object.keys(S.shopChecked))if(k.slice(0,10)<lim)delete S.shopChecked[k];}
+function setSync(st){cloud.state=st;const t={local:'📱 이 기기에만 저장',wait:'☁️ 연결 중…',ok:'☁️ 가족 공유 중',saving:'☁️ 저장 중…',off:'⚠️ 오프라인(연결되면 자동 저장)',err:'⚠️ 동기화 오류'}[st]||'';const e=document.getElementById('hSync');if(e)e.textContent=t;}
+function schedulePush(){clearTimeout(cloud.timer);setSync('saving');cloud.timer=setTimeout(pushDiff,500);}
+function pushDiff(){
+  if(!cloud.ready||!cloud.base)return;
+  pruneOld();
+  const cur=snapshotOf(S),b=cloud.base,FP=firebase.firestore.FieldPath,DEL=firebase.firestore.FieldValue.delete(),args=[];
+  for(const k of ['items',...SYNC_MAPS]){
+    const a=b[k]||{},c=cur[k]||{};
+    for(const id in c) if(JSON.stringify(a[id])!==JSON.stringify(c[id])) args.push(new FP(k,id),c[id]);
+    for(const id in a) if(!(id in c)) args.push(new FP(k,id),DEL);
+  }
+  if(JSON.stringify(b.settings)!==JSON.stringify(cur.settings)) args.push(new FP('settings'),cur.settings);
+  cloud.base=cur;
+  if(!args.length){setSync(navigator.onLine?'ok':'off');return;}
+  cloud.ref.update(...args).then(()=>setSync('ok')).catch(e=>{console.error(e);setSync(navigator.onLine?'err':'off');if(e.code==='permission-denied')toast('저장 권한이 없어요');});
+  if(!navigator.onLine) setSync('off');
+}
+function applyRemote(d){
+  S.items=Object.values(d.items||{}); S.plans=d.plans||{}; S.dcEdit=d.dcEdit||{}; S.shopChecked=d.shopChecked||{};
+  S.settings=Object.assign(defState().settings,d.settings||{});
+  localStorage.setItem(KEY,JSON.stringify(S));
+}
+function gate(msg,showBtn){const g=document.getElementById('gate');document.getElementById('gateMsg').innerHTML=msg;document.getElementById('gateBtn').style.display=showBtn?'inline-block':'none';g.classList.add('on');}
+function ungate(){document.getElementById('gate').classList.remove('on');}
+function cloudInit(){
+  try{
+    firebase.initializeApp(FIREBASE_CONFIG);
+    const db=firebase.firestore(); db.settings({ignoreUndefinedProperties:true});
+    db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+    cloud.ref=db.collection('homes').doc(HOME_ID);
+  }catch(e){console.error(e);gate('Firebase 설정을 읽지 못했어요.<br><small>'+esc(e.message)+'</small>',false);return;}
+  gate('불러오는 중…',false); setSync('wait');
+  firebase.auth().getRedirectResult().catch(e=>gate(loginErr(e),true));
+  firebase.auth().onAuthStateChanged(u=>{
+    cloud.user=u; if(cloud.unsub){cloud.unsub();cloud.unsub=null;} cloud.ready=false;
+    if(!u){gate('가족 공유 데이터를 보려면 로그인해 주세요.',true);return;}
+    gate('☁️ 가족 데이터 불러오는 중…',false);
+    if(!localStorage.getItem(PREKEY)) localStorage.setItem(PREKEY,JSON.stringify(S)); // 공유 전 이 기기 데이터 보관
+    let first=true;
+    cloud.unsub=cloud.ref.onSnapshot({includeMetadataChanges:false},snap=>{
+      if(!snap.exists){
+        if(snap.metadata.fromCache) return;            // 서버 확인 전에는 만들지 않음
+        pruneOld();
+        cloud.ref.set(snapshotOf(S)).then(()=>toast('☁️ 가족 공유 저장소를 새로 만들었어요')).catch(e=>onCloudErr(e,u));
+        return;
+      }
+      if(snap.metadata.hasPendingWrites) return;
+      applyRemote(snap.data()); cloud.base=snapshotOf(S); cloud.ready=true;
+      setSync(snap.metadata.fromCache&&!navigator.onLine?'off':'ok'); ungate();
+      renderAll(); if(document.getElementById('tab-set').classList.contains('on'))renderCloudBox();
+      if(first){first=false;notifyCheck();}
+    },e=>onCloudErr(e,u));
+  });
+}
+function onCloudErr(e,u){
+  console.error(e);
+  if(e.code==='permission-denied') gate(`<b>${esc(u?u.email:'')}</b> 계정은 접근 권한이 없어요.<br><span class="muted">Firestore 보안 규칙에 이 이메일을 추가하거나, 다른 계정으로 로그인해 주세요.</span>`,true);
+  else {setSync('err');gate('데이터를 불러오지 못했어요.<br><small>'+esc(e.code||e.message)+'</small>',true);}
+}
+function loginErr(e){
+  const m={'auth/unauthorized-domain':'이 주소가 Firebase에 등록되지 않았어요.<br>Authentication → 설정 → 승인된 도메인에 <b>'+location.hostname+'</b> 을 추가해 주세요.',
+    'auth/popup-closed-by-user':'로그인 창이 닫혔어요. 다시 시도해 주세요.','auth/operation-not-allowed':'Firebase에서 Google 로그인이 꺼져 있어요. Authentication → 로그인 방법에서 Google을 사용 설정해 주세요.'};
+  return m[e.code]||('로그인 오류: '+esc(e.code||e.message));
+}
+function login(){
+  const p=new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({prompt:'select_account'});
+  const go=()=>firebase.auth().signInWithPopup(p).catch(e=>{
+    if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/cancelled-popup-request'].includes(e.code)) firebase.auth().signInWithRedirect(p);
+    else gate(loginErr(e),true);
+  });
+  if(firebase.auth().currentUser) firebase.auth().signOut().then(go); else go();
+}
+function logout(){if(confirm('로그아웃할까요?'))firebase.auth().signOut();}
+function mergePreCloud(){
+  let pre;try{pre=JSON.parse(localStorage.getItem(PREKEY));}catch(e){}
+  if(!pre||!pre.items||!pre.items.length){toast('합칠 이전 데이터가 없어요');return;}
+  const ids=new Set(S.items.map(x=>x.id));let n=0;
+  pre.items.forEach(it=>{if(!ids.has(it.id)){S.items.push(it);n++;}});
+  for(const d in (pre.dcEdit||{})) if(!S.dcEdit[d]) S.dcEdit[d]=pre.dcEdit[d];
+  save();renderAll();toast(`이전 재료 ${n}개를 합쳤어요`);
+}
+function renderCloudBox(){
+  const b=document.getElementById('cloudBox');
+  if(!cloud.on){b.innerHTML='지금은 <b>이 기기에만</b> 저장돼요. 가족 공유를 쓰려면 파일 맨 위 <code>FIREBASE_CONFIG</code>에 Firebase 설정을 넣어 주세요.';return;}
+  const u=cloud.user;
+  b.innerHTML=`<div style="margin-bottom:8px">✅ 로그인: <b>${esc(u?u.email:'-')}</b><br>입력한 내용은 같은 규칙에 등록된 가족 계정 모든 기기에 자동으로 맞춰져요.</div>
+   <div class="row"><button class="b s" onclick="login()">다른 계정으로 로그인</button><button class="b s" onclick="logout()">로그아웃</button><button class="b s m" onclick="mergePreCloud()">이 기기의 공유 전 재료 합치기</button></div>`;
+}
+
+/* ================= 날짜 유틸 ================= */
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);};
@@ -399,14 +551,14 @@ const mondayOf=s=>addDays(s,-((parse(s).getDay()+6)%7));
 const WD=['일','월','화','수','목','금','토'];
 const md=s=>{const d=parse(s);return `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`;};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const v=id=>document.getElementById(id).value;
 
-/* ===== 식단 텍스트 일괄 파싱 ===== */
+/* ================= 어린이집 식단 일괄 입력 ================= */
 function parseDCLines(text){
   const now=new Date(),ok={},bad=[];
   for(const raw of text.split(/\r?\n/)){
     const l=raw.trim(); if(!l||l.startsWith('#')) continue;
-    const c=l.split('|').map(x=>x.trim());
-    let d=null,m;
+    const c=l.split('|').map(x=>x.trim()); let d=null,m;
     if(m=c[0].match(/^(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})/)) d=`${m[1]}-${pad(+m[2])}-${pad(+m[3])}`;
     else if(m=c[0].match(/^(\d{1,2})\s*[\/.월-]\s*(\d{1,2})/)){
       let y=now.getFullYear(); const cm=now.getMonth()+1;
@@ -422,12 +574,13 @@ Object.assign(DC,parseDCLines(DC_TEXT).ok);
 function bulkImportDC(){
   const {ok,bad}=parseDCLines(v('bulkDC')); const ds=Object.keys(ok);
   for(const d of ds){S.dcEdit[d]=ok[d];delete S.plans[d];}
-  save(); ds.forEach(d=>ensureWeek(mondayOf(d))); renderAll();
+  ds.forEach(d=>ensureWeek(mondayOf(d))); save(); renderAll();
   document.getElementById('bulkMsg').textContent=`✅ ${ds.length}일 입력${bad.length?` · ⚠️ 형식 오류 ${bad.length}줄(아래 남겨둠)`:''}`;
   if(ds.length){document.getElementById('bulkDC').value=bad.join('\n');toast(`${ds.length}일 어린이집 식단 입력 → 집 식단 다시 맞춤`);}
   else toast('형식을 확인해 주세요: 날짜 | 오전간식 | 점심 | 오후간식');
 }
 
+/* ================= 냉장고 ================= */
 function lookup(name){
   name=(name||'').trim(); if(!name) return null;
   if(SHELF[name]) return name;
@@ -438,19 +591,17 @@ function lookup(name){
   }
   return best;
 }
-function defaultExp(name,loc){
-  const k=lookup(name); if(!k) return addDays(today(),loc==='냉동'?30:7);
-  const [,,d,f]=SHELF[k]; return addDays(today(),loc==='냉동'&&f?f:d);
-}
+function defaultExp(name,loc){const k=lookup(name); if(!k) return addDays(today(),loc==='냉동'?30:7); const [,,d,f]=SHELF[k]; return addDays(today(),loc==='냉동'&&f?f:d);}
 function daysLeft(it){return diff(today(),it.exp);}
 function status(d){const w=+S.settings.warn;return d<0?'expired':d<=w?'soon':d<=7?'week':'ok';}
 function ddText(d){return d<0?`${-d}일 지남`:d===0?'오늘까지':`D-${d}`;}
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 let fLoc='냉장', expTouched=false, locFilter='전체';
 function initForm(){
   const nm=document.getElementById('fName'), ex=document.getElementById('fExp');
   nm.addEventListener('input',()=>autoFill());
-  nm.addEventListener('keydown',e=>{if(e.key==='Enter')addFromForm();});
+  nm.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)addFromForm();});
   ex.addEventListener('change',()=>{expTouched=true;});
   ex.addEventListener('keydown',e=>{if(e.key==='Enter')addFromForm();});
   document.querySelectorAll('#fLoc button').forEach(b=>b.onclick=()=>{fLoc=b.dataset.v;document.querySelectorAll('#fLoc button').forEach(x=>x.classList.toggle('on',x===b));if(!expTouched)autoFill(true);});
@@ -470,9 +621,8 @@ function quick(n){expTouched=false;document.getElementById('fName').value=n;auto
 function setExp(n){document.getElementById('fExp').value=addDays(today(),n);expTouched=true;autoFill(true);}
 function addFromForm(){
   const name=document.getElementById('fName').value.trim(); if(!name){toast('재료 이름을 입력해 주세요');return;}
-  let exp=document.getElementById('fExp').value||defaultExp(name,fLoc);
-  const k=lookup(name);
-  S.items.push({id:Date.now()+''+Math.random().toString(36).slice(2,5),name,qty:+document.getElementById('fQty').value||1,unit:document.getElementById('fUnit').value,loc:fLoc,exp,cat:k?SHELF[k][0]:'기타',added:today()});
+  const exp=document.getElementById('fExp').value||defaultExp(name,fLoc), k=lookup(name);
+  S.items.push({id:newId(),name,qty:+document.getElementById('fQty').value||1,unit:document.getElementById('fUnit').value,loc:fLoc,exp,cat:k?SHELF[k][0]:'기타',added:today()});
   save();toast(`${name} 추가됨 (${ddText(diff(today(),exp))})`);
   document.getElementById('fName').value='';document.getElementById('fQty').value=1;document.getElementById('fExp').value='';expTouched=false;
   document.getElementById('fHint').textContent='💡 이름만 입력하고 Enter → 유통기한 자동 입력';
@@ -480,7 +630,7 @@ function addFromForm(){
 }
 function addQuickItem(name){
   const k=lookup(name),loc=k?SHELF[k][1]:'냉장';
-  S.items.push({id:Date.now()+''+Math.random().toString(36).slice(2,5),name,qty:1,unit:'개',loc,exp:defaultExp(name,loc),cat:k?SHELF[k][0]:'기타',added:today()});
+  S.items.push({id:newId(),name,qty:1,unit:'개',loc,exp:defaultExp(name,loc),cat:k?SHELF[k][0]:'기타',added:today()});
   save();toast(`🧊 ${name} 냉장고에 추가`);renderAll();
 }
 function useOne(id){const it=S.items.find(x=>x.id===id);if(!it)return;it.qty=Math.round((it.qty-1)*10)/10;if(it.qty<=0){S.items=S.items.filter(x=>x.id!==id);toast(`${it.name} 다 먹었어요 👏`);}save();renderAll();}
@@ -492,16 +642,13 @@ function editItem(id){
    <label>수량</label><div class="row"><input id="eQ" type="number" step="0.5" value="${it.qty}" style="flex:1"><input id="eU" value="${esc(it.unit)}" style="width:80px"></div>
    <label>보관 장소</label><select id="eL">${['냉장','냉동','실온'].map(l=>`<option ${l===it.loc?'selected':''}>${l}</option>`).join('')}</select>
    <label>유통기한</label><input id="eE" type="date" value="${it.exp}">
-   <div class="muted" style="margin-top:6px">${it.loc!=='냉동'?'💡 냉동실로 옮기면 아래 버튼으로 기한을 늘릴 수 있어요.':''}</div>
    <div class="row" style="margin-top:14px;justify-content:space-between">
      <button class="b" onclick="freezeItem('${id}')">❄️ 냉동실로 옮기기</button>
      <div class="row"><button class="b" onclick="closeModal()">취소</button><button class="b p" onclick="saveItem('${id}')">저장</button></div></div>`);
 }
-function saveItem(id){const it=S.items.find(x=>x.id===id);it.name=v('eN');it.qty=+v('eQ');it.unit=v('eU');it.loc=v('eL');it.exp=v('eE');save();closeModal();renderAll();}
-function freezeItem(id){const it=S.items.find(x=>x.id===id);const k=lookup(it.name);const f=k&&SHELF[k][3]?SHELF[k][3]:30;it.loc='냉동';it.exp=addDays(today(),f);save();closeModal();renderAll();toast(`❄️ ${it.name} 냉동 → ${f}일 보관`);}
-const v=id=>document.getElementById(id).value;
+function saveItem(id){const it=S.items.find(x=>x.id===id);if(!it){closeModal();return;}it.name=v('eN');it.qty=+v('eQ');it.unit=v('eU');it.loc=v('eL');it.exp=v('eE');save();closeModal();renderAll();}
+function freezeItem(id){const it=S.items.find(x=>x.id===id);if(!it){closeModal();return;}const k=lookup(it.name);const f=k&&SHELF[k][3]?SHELF[k][3]:30;it.loc='냉동';it.exp=addDays(today(),f);save();closeModal();renderAll();toast(`❄️ ${it.name} 냉동 → ${f}일 보관`);}
 function setFilter(f){locFilter=f;renderFridge();}
-
 function renderFridge(){
   const q=(document.getElementById('fSearch').value||'').trim();
   const all=S.items.slice().sort((a,b)=>a.exp.localeCompare(b.exp));
@@ -510,11 +657,10 @@ function renderFridge(){
    <div onclick="setFilter('전체')"><b>${all.length}</b><span class="muted">전체</span></div>
    <div onclick="setFilter('alert')" style="background:var(--red2)"><b style="color:var(--red)">${cnt.expired}</b><span class="muted">기한 지남</span></div>
    <div onclick="setFilter('alert')" style="background:var(--org2)"><b style="color:var(--org)">${cnt.soon}</b><span class="muted">${S.settings.warn}일 이내 임박</span></div>`;
-  const fl=['전체','alert','냉장','냉동','실온'];
-  document.getElementById('locFilter').innerHTML=fl.map(f=>`<span class="chip ${f===locFilter?'on':''}" onclick="setFilter('${f}')">${f==='alert'?'⚠️ 임박/지남':f==='냉장'?'🧊 냉장':f==='냉동'?'❄️ 냉동':f==='실온'?'🏠 실온':'전체'}</span>`).join('');
+  document.getElementById('locFilter').innerHTML=['전체','alert','냉장','냉동','실온'].map(f=>`<span class="chip ${f===locFilter?'on':''}" onclick="setFilter('${f}')">${f==='alert'?'⚠️ 임박/지남':f==='냉장'?'🧊 냉장':f==='냉동'?'❄️ 냉동':f==='실온'?'🏠 실온':'전체'}</span>`).join('');
   let list=all.filter(it=>locFilter==='전체'||(locFilter==='alert'?['expired','soon'].includes(status(daysLeft(it))):it.loc===locFilter));
   if(q) list=list.filter(it=>it.name.includes(q));
-  document.getElementById('fList').innerHTML=list.length?list.map(itemHTML).join(''):`<div class="empty">${S.items.length?'조건에 맞는 재료가 없어요':'냉장고가 비어 있어요 🙂<br>위에서 재료를 추가하거나 <a href="#" onclick="loadSample();return false">예시 재료</a>를 넣어보세요.'}</div>`;
+  document.getElementById('fList').innerHTML=list.length?list.map(itemHTML).join(''):`<div class="empty">${S.items.length?'조건에 맞는 재료가 없어요':'냉장고가 비어 있어요 🙂<br>위에서 재료를 추가해 보세요.'}</div>`;
 }
 function itemHTML(it){
   const d=daysLeft(it),s=status(d);
@@ -524,12 +670,13 @@ function itemHTML(it){
    <div class="ac"><button title="1개 사용" onclick="useOne('${it.id}')">−1</button><button title="수정" onclick="editItem('${it.id}')">✏️</button><button title="삭제" onclick="delItem('${it.id}')">🗑️</button></div></div>`;
 }
 
+/* ================= 식단 엔진 ================= */
 const ALL_ING=[...new Set([...R.flatMap(r=>r.i),...Object.keys(ALIAS)])].filter(x=>x!=='쌀');
 function tokens(t){return (t||'').split(/[,·\/\n]/).map(x=>x.replace(/[①-⑳0-9*]/g,'').trim()).filter(Boolean);}
 function detectIng(text){
   const tk=tokens(text),out=new Set();
   for(const ing of ALL_ING){for(const a of (ALIAS[ing]||[ing])){
-    if(['배','김','무','귤'].includes(a)?tk.some(t=>t===a):tk.some(t=>t.includes(a))){out.add(ing);break;}
+    if(EXACT_ALIAS.includes(a)?tk.some(t=>t===a):tk.some(t=>t.includes(a))){out.add(ing);break;}
   }}
   return [...out];
 }
@@ -537,65 +684,46 @@ const protOf=ings=>[...new Set(ings.map(i=>PROT[i]).filter(Boolean))];
 const dishOf=t=>DT.filter(d=>(t||'').includes(d)).map(d=>d==='수프'?'스프':d);
 function getDC(d){return S.dcEdit[d]||DC[d]||null;}
 function allergic(r){return r.i.some(x=>(ALG[x]||[]).some(n=>S.settings.allergies.includes(n)));}
-
 function itemMatches(ing,it){
-  const n=it.name;
-  if(lookup(n)===ing) return true;
-  const al=(ALIAS[ing]||[ing]).filter(a=>a.length>1);
+  const n=it.name; if(lookup(n)===ing) return true;
   if(ing.length>1&&n.includes(ing)) return true;
-  return al.some(a=>n.includes(a));
+  return (ALIAS[ing]||[ing]).filter(a=>a.length>1).some(a=>n.includes(a));
 }
 function fridgeState(ing){
   const its=S.items.filter(it=>daysLeft(it)>=0&&itemMatches(ing,it));
   if(!its.length) return null;
-  const m=Math.min(...its.map(daysLeft));
-  return {soon:m<=+S.settings.warn,d:m};
+  const m=Math.min(...its.map(daysLeft)); return {soon:m<=+S.settings.warn,d:m};
 }
-
 function slotsFor(d){
-  const w=parse(d).getDay();
-  const dcDay=(w>=1&&w<=5)||(w===6&&S.settings.satAttend);
-  if(dcDay) return [
-    {k:'b',label:'아침',src:'home',t:'b'},
-    {k:'am',label:'오전간식',src:'dc'},
-    {k:'lunch',label:'점심',src:'dc'},
-    {k:'pm',label:'오후간식',src:w===6?'home':'dc',t:'s'},
-    {k:'dinner',label:'저녁',src:'home',t:'m'}];
-  return [
-    {k:'b',label:'아침',src:'home',t:'b'},
-    {k:'am',label:'오전간식',src:'home',t:'s'},
-    {k:'lunch',label:'점심',src:'home',t:'m'},
-    {k:'pm',label:'오후간식',src:'home',t:'s'},
-    {k:'dinner',label:'저녁',src:'home',t:'m'}];
+  const w=parse(d).getDay(), dcDay=(w>=1&&w<=5)||(w===6&&S.settings.satAttend);
+  if(dcDay) return [{k:'b',label:'아침',src:'home',t:'b'},{k:'am',label:'오전간식',src:'dc'},{k:'lunch',label:'점심',src:'dc'},{k:'pm',label:'오후간식',src:w===6?'home':'dc',t:'s'},{k:'dinner',label:'저녁',src:'home',t:'m'}];
+  return [{k:'b',label:'아침',src:'home',t:'b'},{k:'am',label:'오전간식',src:'home',t:'s'},{k:'lunch',label:'점심',src:'home',t:'m'},{k:'pm',label:'오후간식',src:'home',t:'s'},{k:'dinner',label:'저녁',src:'home',t:'m'}];
 }
 function ctxFor(d,plan){
-  const sl=slotsFor(d), dcDay=sl.some(s=>s.src==='dc'), dc=dcDay?getDC(d):null;
+  const sl=slotsFor(d), dc=sl.some(s=>s.src==='dc')?getDC(d):null;
   const lunchIng=dc?detectIng(dc.lunch):[], snackIng=dc?detectIng((dc.am||'')+','+(dc.pm||'')):[];
   const dayNames=[],dayProt=[];
   if(plan) for(const s of sl) if(s.src==='home'&&plan[s.k]){const r=R.find(x=>x.n===plan[s.k]);if(r){dayNames.push(r.n);dayProt.push(...protOf(r.i));}}
   return {dc,lunchIng,lunchProt:protOf(lunchIng),lunchDish:dishOf(dc?dc.lunch:''),snackIng,dayNames,dayProt};
 }
-function recentNames(d,days){
-  const out=[];for(let i=1;i<=days;i++){const p=S.plans[addDays(d,-i)];if(p)Object.keys(p).forEach(k=>{if(k!=='_why')out.push({n:p[k],ago:i});});}
-  for(let i=1;i<=days;i++){const p=S.plans[addDays(d,i)];if(p)Object.keys(p).forEach(k=>{if(k!=='_why')out.push({n:p[k],ago:i});});}
+function nearNames(d,days){
+  const out=[];for(let i=1;i<=days;i++)for(const dd of [addDays(d,-i),addDays(d,i)]){const p=S.plans[dd];if(p)Object.keys(p).forEach(k=>{if(k!=='_why')out.push({n:p[k],ago:i});});}
   return out;
 }
 function score(r,slot,d,ctx){
-  let s=Math.random()*3; const why=[]; const pr=protOf(r.i);
+  let s=Math.random()*3; const why=[], pr=protOf(r.i);
   if(ctx.dc){
     const maj=pr.filter(p=>MAJOR.includes(p)&&ctx.lunchProt.includes(p));
     if(maj.length) s-=100;
-    const mnr=pr.filter(p=>!MAJOR.includes(p)&&ctx.lunchProt.includes(p));
-    s-=6*mnr.length;
-    const io=r.i.filter(x=>x!=='쌀'&&(slot.t==='s'?ctx.snackIng:ctx.lunchIng).includes(x));
-    s-=4*io.length;
+    s-=6*pr.filter(p=>!MAJOR.includes(p)&&ctx.lunchProt.includes(p)).length;
+    s-=4*r.i.filter(x=>x!=='쌀'&&(slot.t==='s'?ctx.snackIng:ctx.lunchIng).includes(x)).length;
     if(dishOf(r.n).some(x=>ctx.lunchDish.includes(x))) s-=15;
     const lp=ctx.lunchProt.filter(p=>MAJOR.includes(p));
     if(lp.length&&slot.t!=='s'&&!maj.length) why.push(`어린이집 점심 ${lp.map(p=>PLABEL[p]).join('·')} → 다른 재료로`);
   }
   if(ctx.dayNames.includes(r.n)) s-=60;
   s-=8*pr.filter(p=>ctx.dayProt.includes(p)).length;
-  for(const h of recentNames(d,4)) if(h.n===r.n) s-=h.ago<=2?40:20;
+  for(const h of nearNames(d,4)) if(h.n===r.n) s-=h.ago<=2?40:20;
   const soon=[],have=[];
   for(const ing of r.i){if(ing==='쌀')continue;const f=fridgeState(ing);if(f){if(f.soon){s+=10;soon.push(`${ing}(${ddText(f.d)})`);}else{s+=3;have.push(ing);}}}
   if(soon.length) why.unshift(`🧊 임박 재료 활용: ${soon.join(', ')}`);
@@ -606,51 +734,49 @@ function ranked(slot,d,ctx){return R.filter(r=>r.t===slot.t&&!allergic(r)).map(r
 function genDay(d){
   const plan={_why:{}};
   for(const sl of slotsFor(d)){ if(sl.src!=='home')continue;
-    const ctx=ctxFor(d,plan); const top=ranked(sl,d,ctx)[0];
+    const top=ranked(sl,d,ctxFor(d,plan))[0];
     if(top){plan[sl.k]=top.r.n;plan._why[sl.k]=top.why.join(' / ');}
   }
   return plan;
 }
 function weekDates(m){return [...Array(7)].map((_,i)=>addDays(m,i));}
-function ensureWeek(m){let ch=false;for(const d of weekDates(m)){if(!S.plans[d]||!validPlan(d)){S.plans[d]=genDay(d);ch=true;}}if(ch)save();}
-function validPlan(d){const p=S.plans[d];return slotsFor(d).every(s=>s.src!=='home'||p[s.k]);}
-function regenWeek(silent){for(const d of weekDates(curWeek)){if(d>=today()){delete S.plans[d];}}ensureWeek(curWeek);renderAll();if(silent!==true)toast('🔄 오늘 이후 식단을 다시 짰어요');}
+function validPlan(d){const p=S.plans[d];return p&&slotsFor(d).every(s=>s.src!=='home'||p[s.k]);}
+function ensureWeek(m){let ch=false;for(const d of weekDates(m)){if(!validPlan(d)){S.plans[d]=genDay(d);ch=true;}}if(ch)save();}
+function regenWeek(silent){for(const d of weekDates(curWeek)) if(d>=today()) delete S.plans[d]; ensureWeek(curWeek); save(); renderAll(); if(silent!==true)toast('🔄 오늘 이후 식단을 다시 짰어요');}
 function reroll(d,k){
   const sl=slotsFor(d).find(s=>s.k===k), p=S.plans[d], cur=p[k];
   const tmp=Object.assign({},p);delete tmp[k];
   const list=ranked(sl,d,ctxFor(d,tmp)).filter(x=>x.r.n!==cur&&x.s>-50).slice(0,5);
   if(!list.length){toast('다른 후보가 없어요');return;}
   const pick=list[Math.floor(Math.random()*list.length)];
-  p[k]=pick.r.n;p._why[k]=pick.why.join(' / ');save();renderAll();
+  p[k]=pick.r.n;p._why=p._why||{};p._why[k]=pick.why.join(' / ');save();renderAll();
 }
 function choose(d,k){
-  const sl=slotsFor(d).find(s=>s.k===k), p=S.plans[d];
-  const tmp=Object.assign({},p);delete tmp[k];
+  const sl=slotsFor(d).find(s=>s.k===k), tmp=Object.assign({},S.plans[d]);delete tmp[k];
   const list=ranked(sl,d,ctxFor(d,tmp));
   openModal(`<h2>📋 ${md(d)} ${sl.label} 메뉴 고르기</h2><div class="muted" style="margin-bottom:10px">위쪽일수록 추천도가 높아요. ⛔는 어린이집 점심과 단백질이 겹치는 메뉴예요.</div>
    ${list.map(x=>`<div class="cand" onclick="setMenu('${d}','${k}',${R.indexOf(x.r)})">${x.s<=-50?'⛔ ':''}<b>${esc(x.r.n)}</b><small>${esc(x.why.join(' / ')||'재료: '+x.r.i.filter(i=>i!=='쌀').join(', '))}</small></div>`).join('')}
    <button class="b" style="width:100%;margin-top:6px" onclick="closeModal()">닫기</button>`);
 }
-function setMenu(d,k,idx){const r=R[idx];S.plans[d][k]=r.n;const sl=slotsFor(d).find(s=>s.k===k);const tmp=Object.assign({},S.plans[d]);delete tmp[k];S.plans[d]._why[k]=score(r,sl,d,ctxFor(d,tmp)).why.join(' / ')+' (직접 선택)';save();closeModal();renderAll();}
+function setMenu(d,k,idx){const r=R[idx],p=S.plans[d];p[k]=r.n;const sl=slotsFor(d).find(s=>s.k===k);const tmp=Object.assign({},p);delete tmp[k];p._why=p._why||{};p._why[k]=score(r,sl,d,ctxFor(d,tmp)).why.join(' / ')+' (직접 선택)';save();closeModal();renderAll();}
 function editDC(d){
   if(!d){toast('날짜를 선택해 주세요');return;}
   const dc=getDC(d)||{am:'',lunch:'',pm:''};
   openModal(`<h2>🏫 ${md(d)} 어린이집 식단</h2>
-   <label>오전간식</label><input id="dA" value="${esc(dc.am)}" placeholder="예: 바나나, 우유">
-   <label>점심 (쉼표로 구분)</label><textarea id="dL" rows="3" placeholder="예: 현미밥, 소고기미역국, 두부조림, 배추김치">${esc(dc.lunch)}</textarea>
-   <label>오후간식</label><input id="dP" value="${esc(dc.pm)}" placeholder="예: 찐고구마">
+   <label>오전간식</label><input id="dA" value="${esc(dc.am)}">
+   <label>점심 (쉼표로 구분)</label><textarea id="dL" rows="3">${esc(dc.lunch)}</textarea>
+   <label>오후간식</label><input id="dP" value="${esc(dc.pm)}">
    <div class="row" style="margin-top:14px;justify-content:flex-end"><button class="b" onclick="closeModal()">취소</button><button class="b p" onclick="saveDC('${d}')">저장 후 집 식단 다시 짜기</button></div>`);
 }
-function saveDC(d){S.dcEdit[d]={am:v('dA'),lunch:v('dL'),pm:v('dP')};delete S.plans[d];save();closeModal();ensureWeek(mondayOf(d));renderAll();toast('저장했어요. 그날 집 식단을 다시 맞췄어요');}
+function saveDC(d){S.dcEdit[d]={am:v('dA'),lunch:v('dL'),pm:v('dP')};delete S.plans[d];ensureWeek(mondayOf(d));save();closeModal();renderAll();toast('저장했어요. 그날 집 식단을 다시 맞췄어요');}
 
+/* ================= 렌더링 ================= */
 let curWeek=mondayOf(today());
 function moveWeek(n){curWeek=addDays(curWeek,n);renderPlan();renderShop();}
 function slotHTML(d,sl){
-  if(sl.src==='dc'){
-    const dc=getDC(d), txt=dc?dc[sl.k]:'';
-    return `<div class="slot dc"><div class="sl">🏫 ${sl.label}</div><div class="sm">${dc?(esc(txt)||'-'):'<span class="muted">식단 미입력</span>'}</div><div class="sa"><button title="어린이집 식단 입력" onclick="editDC('${d}')">✏️</button></div></div>`;
-  }
-  const p=S.plans[d]||{};const why=(p._why||{})[sl.k];
+  if(sl.src==='dc'){const dc=getDC(d);
+    return `<div class="slot dc"><div class="sl">🏫 ${sl.label}</div><div class="sm">${dc?(esc(dc[sl.k])||'-'):'<span class="muted">식단 미입력</span>'}</div><div class="sa"><button title="어린이집 식단 입력" onclick="editDC('${d}')">✏️</button></div></div>`;}
+  const p=S.plans[d]||{},why=(p._why||{})[sl.k];
   return `<div class="slot home"><div class="sl">🏠 ${sl.label}</div><div class="sm">${esc(p[sl.k]||'-')}</div>${why?`<div class="why">${esc(why)}</div>`:''}
    <div class="sa"><button title="다른 메뉴" onclick="reroll('${d}','${sl.k}')">🔄</button><button title="직접 고르기" onclick="choose('${d}','${sl.k}')">📋</button></div></div>`;
 }
@@ -658,10 +784,8 @@ function renderPlan(){
   ensureWeek(curWeek);
   const ds=weekDates(curWeek),t=today();
   document.getElementById('weekLabel').textContent=`${md(ds[0])} ~ ${md(ds[6])}`;
-  document.getElementById('weekGrid').innerHTML=ds.map(d=>{
-    const w=parse(d).getDay();
-    return `<div class="day ${d===t?'today':''} ${d<t?'past':''}"><div class="dh"><span class="${w===6?'sat':w===0?'sun':''}">${md(d)}</span>${d===t?'<span class="tg">오늘</span>':''}</div>${slotsFor(d).map(sl=>slotHTML(d,sl)).join('')}</div>`;
-  }).join('');
+  document.getElementById('weekGrid').innerHTML=ds.map(d=>{const w=parse(d).getDay();
+    return `<div class="day ${d===t?'today':''} ${d<t?'past':''}"><div class="dh"><span class="${w===6?'sat':w===0?'sun':''}">${md(d)}</span>${d===t?'<span class="tg">오늘</span>':''}</div>${slotsFor(d).map(sl=>slotHTML(d,sl)).join('')}</div>`;}).join('');
 }
 function renderToday(){
   const t=today(); ensureWeek(mondayOf(t));
@@ -670,46 +794,39 @@ function renderToday(){
   document.getElementById('todayMeals').innerHTML=slotsFor(t).map(sl=>{
     if(sl.src==='dc') return `<div class="tmeal dc"><div class="k">🏫 ${sl.label}</div><div>${dc?esc(dc[sl.k]||'-'):'<span class="muted">어린이집 식단 미입력</span>'}</div></div>`;
     const why=(p._why||{})[sl.k];
-    return `<div class="tmeal home"><div class="k">🏠 ${sl.label}</div><div style="flex:1"><b>${esc(p[sl.k]||'-')}</b>${why?`<div class="why" style="font-size:12px;color:var(--mint)">${esc(why)}</div>`:''}</div><button class="b s" onclick="reroll('${t}','${sl.k}')">🔄</button></div>`;
+    return `<div class="tmeal home"><div class="k">🏠 ${sl.label}</div><div style="flex:1"><b>${esc(p[sl.k]||'-')}</b>${why?`<div style="font-size:12px;color:var(--mint)">${esc(why)}</div>`:''}</div><button class="b s" onclick="reroll('${t}','${sl.k}')">🔄</button></div>`;
   }).join('');
   const al=S.items.filter(it=>['expired','soon'].includes(status(daysLeft(it)))).sort((a,b)=>a.exp.localeCompare(b.exp));
   document.getElementById('todayAlerts').innerHTML=al.length?`<div class="items">${al.map(itemHTML).join('')}</div>`:`<div class="empty">🎉 임박하거나 지난 재료가 없어요</div>`;
-  const ctx=ctxFor(t,null);
-  const soonIngs=ALL_ING.filter(i=>{const f=fridgeState(i);return f&&f.soon;});
-  let recs=[];
-  if(soonIngs.length){
-    recs=R.filter(r=>!allergic(r)&&r.i.some(i=>soonIngs.includes(i)))
+  const ctx=ctxFor(t,null), soonIngs=ALL_ING.filter(i=>{const f=fridgeState(i);return f&&f.soon;});
+  const recs=soonIngs.length?R.filter(r=>!allergic(r)&&r.i.some(i=>soonIngs.includes(i)))
       .filter(r=>!(ctx.dc&&protOf(r.i).some(p=>MAJOR.includes(p)&&ctx.lunchProt.includes(p))))
-      .map(r=>({r,c:r.i.filter(i=>soonIngs.includes(i))})).sort((a,b)=>b.c.length-a.c.length).slice(0,5);
-  }
+      .map(r=>({r,c:r.i.filter(i=>soonIngs.includes(i))})).sort((a,b)=>b.c.length-a.c.length).slice(0,5):[];
   document.getElementById('todayRec').innerHTML=recs.length?recs.map(x=>`<div class="rec"><b>${esc(x.r.n)}</b><span>임박 재료 ${x.c.join(', ')} 사용 · ${x.r.t==='b'?'아침':x.r.t==='m'?'식사':'간식'}</span></div>`).join(''):`<div class="empty">임박 재료가 없어서 추천할 메뉴가 없어요</div>`;
 }
 function renderShop(){
-  const t=today(), ds=weekDates(curWeek).filter(d=>d>=t);
   ensureWeek(curWeek);
-  const need={};
+  const ds=weekDates(curWeek).filter(d=>d>=today()), need={};
   for(const d of ds){const p=S.plans[d]||{};for(const sl of slotsFor(d)){if(sl.src!=='home'||!p[sl.k])continue;const r=R.find(x=>x.n===p[sl.k]);if(!r)continue;
-    for(const i of r.i){if(i==='쌀')continue;if(fridgeState(i))continue;(need[i]=need[i]||[]).push(`${md(d)} ${sl.label}`);}}}
+    for(const i of r.i){if(i==='쌀'||fridgeState(i))continue;(need[i]=need[i]||[]).push(`${md(d)} ${sl.label}`);}}}
   const keys=Object.keys(need).sort((a,b)=>need[b].length-need[a].length);
   document.getElementById('shopList').innerHTML=!ds.length?'<div class="empty">이번 주는 지났어요. 다음 주로 이동해 보세요.</div>':keys.length?keys.map(i=>{
-    const ck=S.shopChecked[curWeek+i];
-    return `<div class="shop ${ck?'done':''}"><input type="checkbox" ${ck?'checked':''} onchange="S.shopChecked['${curWeek}${i}']=this.checked;save();renderShop()"><div class="nm"><b>${i}</b><span>${need[i].slice(0,4).join(', ')}${need[i].length>4?` 외 ${need[i].length-4}`:''}</span></div><button class="b s m" onclick="addQuickItem('${i}')">🧊 넣기</button></div>`;}).join('')
+    const key=curWeek+i, ck=S.shopChecked[key];
+    return `<div class="shop ${ck?'done':''}"><input type="checkbox" ${ck?'checked':''} onchange="toggleShop('${key}',this.checked)"><div class="nm"><b>${i}</b><span>${need[i].slice(0,4).join(', ')}${need[i].length>4?` 외 ${need[i].length-4}`:''}</span></div><button class="b s m" onclick="addQuickItem('${i}')">🧊 넣기</button></div>`;}).join('')
     :'<div class="empty">🎉 필요한 재료가 모두 냉장고에 있어요</div>';
 }
+function toggleShop(key,on){if(on)S.shopChecked[key]=true;else delete S.shopChecked[key];save();renderShop();}
 function renderAlert(){
-  const ex=S.items.filter(it=>daysLeft(it)<0).length, so=S.items.filter(it=>status(daysLeft(it))==='soon').length;
-  const b=document.getElementById('alertBar');
+  const ex=S.items.filter(it=>daysLeft(it)<0).length, so=S.items.filter(it=>status(daysLeft(it))==='soon').length, b=document.getElementById('alertBar');
   b.className=ex?'bad':so?'warn':'';
   b.innerHTML=ex||so?`⚠️ ${ex?`유통기한 지난 재료 ${ex}개`:''}${ex&&so?' · ':''}${so?`${S.settings.warn}일 안에 끝나는 재료 ${so}개`:''} <span style="font-weight:400">→ 확인하기</span>`:'';
   document.title=(ex+so?`(${ex+so}) `:'')+'우리집 냉장고 & 유안이 식단';
 }
-function ageText(){
-  const b=S.settings.birth; if(!b) return '19개월';
-  const bd=parse(b),n=new Date(); let m=(n.getFullYear()-bd.getFullYear())*12+n.getMonth()-bd.getMonth(); if(n.getDate()<bd.getDate())m--; return m+'개월';
-}
+function ageText(){const b=S.settings.birth; if(!b) return '19개월'; const bd=parse(b),n=new Date(); let m=(n.getFullYear()-bd.getFullYear())*12+n.getMonth()-bd.getMonth(); if(n.getDate()<bd.getDate())m--; return m+'개월';}
 function renderHeader(){
   document.getElementById('hName').textContent=S.settings.name||'유안이';
   document.getElementById('hSub').textContent=`${ageText()} · 냉장고 재료 ${S.items.length}개 · 오늘 ${md(today())}`;
+  setSync(cloud.state);
 }
 function renderSettings(){
   document.getElementById('sName').value=S.settings.name;
@@ -719,32 +836,38 @@ function renderSettings(){
   document.getElementById('dcDate').value=today();
   document.getElementById('sAlg').innerHTML=ALLERGENS.map((a,i)=>i?`<label><input type="checkbox" ${S.settings.allergies.includes(i)?'checked':''} onchange="toggleAlg(${i},this.checked)">${a}</label>`:'').join('');
   document.getElementById('notiState').textContent='Notification' in window?({granted:'✅ 켜짐',denied:'❌ 차단됨(브라우저 설정에서 허용)',default:'꺼짐'}[Notification.permission]):'이 브라우저는 미지원';
+  renderCloudBox();
 }
 function saveSet(){S.settings.name=v('sName');S.settings.birth=v('sBirth');S.settings.satAttend=document.getElementById('sSat').checked;S.settings.warn=+v('sWarn');save();renderHeader();}
 function toggleAlg(i,on){const a=S.settings.allergies;if(on&&!a.includes(i))a.push(i);if(!on)S.settings.allergies=a.filter(x=>x!==i);save();regenWeek(true);toast('알레르기 설정 반영 → 남은 식단 다시 짬');}
 function renderAll(){renderHeader();renderAlert();renderFridge();renderToday();renderPlan();renderShop();}
 function go(t){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='tab-'+t));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='set')renderSettings();window.scrollTo(0,0);}
 
+/* ================= 기타 ================= */
 function openModal(h){document.getElementById('mbox').innerHTML=h;document.getElementById('modal').classList.add('on');}
 function closeModal(){document.getElementById('modal').classList.remove('on');}
 let tt;function toast(m){const e=document.getElementById('toast');e.textContent=m;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',2200);}
-function askNotify(){if(!('Notification' in window)){toast('이 브라우저는 알림을 지원하지 않아요');return;}Notification.requestPermission().then(()=>{renderSettings();S.lastNotify='';notifyCheck();});}
+function askNotify(){if(!('Notification' in window)){toast('이 브라우저는 알림을 지원하지 않아요');return;}Notification.requestPermission().then(()=>{renderSettings();DEV.lastNotify='';notifyCheck();});}
 function notifyCheck(){
-  if(!('Notification' in window)||Notification.permission!=='granted'||S.lastNotify===today())return;
-  const al=S.items.filter(it=>['expired','soon'].includes(status(daysLeft(it))));
-  if(!al.length)return;
-  try{new Notification('🧊 냉장고 유통기한 알림',{body:al.slice(0,5).map(it=>`${it.name} ${ddText(daysLeft(it))}`).join('\n')+(al.length>5?`\n외 ${al.length-5}개`:'')});S.lastNotify=today();save();}catch(e){}
+  if(!('Notification' in window)||Notification.permission!=='granted'||DEV.lastNotify===today())return;
+  const al=S.items.filter(it=>['expired','soon'].includes(status(daysLeft(it)))); if(!al.length)return;
+  try{new Notification('🧊 냉장고 유통기한 알림',{body:al.slice(0,5).map(it=>`${it.name} ${ddText(daysLeft(it))}`).join('\n')+(al.length>5?`\n외 ${al.length-5}개`:'')});DEV.lastNotify=today();saveDev();}catch(e){}
 }
 function exportData(){const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`냉장고식단_백업_${today()}.json`;a.click();}
-function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{S=Object.assign(defState(),JSON.parse(r.result));save();renderAll();renderSettings();toast('백업을 불러왔어요');}catch(e){toast('파일을 읽을 수 없어요');}};r.readAsText(f);}
-function resetAll(){if(confirm('냉장고·식단·설정을 모두 지울까요?')){S=defState();save();renderAll();renderSettings();}}
+function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=Object.assign(defState(),JSON.parse(r.result));if(cloud.ready&&!confirm('가족 공유 데이터가 백업 내용으로 바뀌어요. 계속할까요?'))return;S=d;save();renderAll();renderSettings();toast('백업을 불러왔어요');}catch(e){toast('파일을 읽을 수 없어요');}};r.readAsText(f);inp.value='';}
+function resetAll(){if(confirm(cloud.ready?'⚠️ 가족 모두의 냉장고·식단·설정이 지워져요. 정말 초기화할까요?':'냉장고·식단·설정을 모두 지울까요?')){S=defState();save();renderAll();renderSettings();}}
 function loadSample(){
-  const smp=[['두부','냉장',1],['한우 다짐육','냉장',2],['애호박','냉장',3],['우유','냉장',5],['달걀','냉장',14],['바나나','실온',2],['브로콜리','냉장',-1],['대구살','냉동',40],['당근','냉장',10],['요거트','냉장',6]];
-  smp.forEach(([n,l,d],i)=>{const k=lookup(n);S.items.push({id:'s'+Date.now()+i,name:n,qty:1,unit:'개',loc:l,exp:addDays(today(),d),cat:k?SHELF[k][0]:'기타',added:today()});});
+  [['두부','냉장',1],['한우 다짐육','냉장',2],['애호박','냉장',3],['우유','냉장',5],['달걀','냉장',14],['바나나','실온',2],['브로콜리','냉장',-1],['대구살','냉동',40],['당근','냉장',10],['요거트','냉장',6]]
+   .forEach(([n,l,d])=>{const k=lookup(n);S.items.push({id:newId(),name:n,qty:1,unit:'개',loc:l,exp:addDays(today(),d),cat:k?SHELF[k][0]:'기타',added:today()});});
   save();regenWeek(true);toast('예시 재료를 넣었어요');
 }
+window.addEventListener('online',()=>{if(cloud.ready)setSync('ok');});
+window.addEventListener('offline',()=>{if(cloud.ready)setSync('off');});
 
-initForm();renderAll();notifyCheck();
+/* ================= 시작 ================= */
+initForm();
+if(cloud.on && window.firebase){ cloudInit(); }
+else { if(cloud.on) toast('Firebase를 불러오지 못해 이 기기 저장 모드로 열었어요'); cloud.on=false; setSync('local'); renderAll(); notifyCheck(); }
 </script>
 </body>
 </html>
