@@ -124,7 +124,6 @@ button.b:active{transform:scale(.97)}
   <button data-t="set" onclick="go('set')">⚙️ 설정</button>
 </nav>
 <main>
-
 <section id="tab-today" class="on">
   <div class="grid2">
     <div class="card"><h2 id="todayTitle">오늘의 식단</h2><div id="todayMeals"></div>
@@ -135,7 +134,6 @@ button.b:active{transform:scale(.97)}
     </div>
   </div>
 </section>
-
 <section id="tab-fridge">
   <div class="card">
     <h2>➕ 재료 빠르게 추가</h2>
@@ -165,7 +163,6 @@ button.b:active{transform:scale(.97)}
     <div class="items" id="fList"></div>
   </div>
 </section>
-
 <section id="tab-plan">
   <div class="card">
     <div class="row noprint" style="justify-content:space-between">
@@ -185,7 +182,6 @@ button.b:active{transform:scale(.97)}
     <div class="week" id="weekGrid"></div>
   </div>
 </section>
-
 <section id="tab-shop">
   <div class="card">
     <h2>🛒 이번 주 장보기 목록</h2>
@@ -193,14 +189,10 @@ button.b:active{transform:scale(.97)}
     <div id="shopList"></div>
   </div>
 </section>
-
 <section id="tab-set">
   <div class="grid2">
     <div>
-      <div class="card">
-        <h2>☁️ 가족 공유</h2>
-        <div id="cloudBox" class="muted"></div>
-      </div>
+      <div class="card"><h2>☁️ 가족 공유</h2><div id="cloudBox" class="muted"></div></div>
       <div class="card">
         <h2>👶 아이 정보</h2>
         <label class="muted">이름</label><br><input id="sName" style="width:100%" onchange="saveSet()"><br><br>
@@ -234,7 +226,6 @@ button.b:active{transform:scale(.97)}
   </div>
 </section>
 </main>
-
 <datalist id="dlNames"></datalist>
 <div id="modal" onclick="if(event.target.id==='modal')closeModal()"><div class="box" id="mbox"></div></div>
 <div id="gate"><div class="box">
@@ -245,13 +236,8 @@ button.b:active{transform:scale(.97)}
 </div></div>
 <div id="toast"></div>
 <script>
-/* =====================================================================
-   ① Firebase 설정 — Firebase 콘솔에서 복사한 firebaseConfig 를 아래 null 자리에 붙여넣으세요.
-      예) const FIREBASE_CONFIG = { apiKey:"...", authDomain:"...", projectId:"...", ... };
-      null 로 두면 공유 없이 이 기기에만 저장하는 모드로 동작합니다.
-   ===================================================================== */
-const FIREBASE_CONFIG = // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
+/* ===== ① Firebase 설정 (입력 완료) ===== */
+const FIREBASE_CONFIG = {
   apiKey: "AIzaSyB7Fajr3VdUHqvYDMtvjiVGdD2SAPyGmgA",
   authDomain: "yuan-fridge.firebaseapp.com",
   projectId: "yuan-fridge",
@@ -260,9 +246,7 @@ const firebaseConfig = {
   appId: "1:688859497543:web:d559b113d0d60f9b495d62",
   measurementId: "G-3W3QZP4N22"
 };
-const HOME_ID = 'yuan-home';   // 가족 공용 데이터 이름 (바꿀 필요 없음)
-
-/* ===== 어린이집 식단 (11월) ===== */
+const HOME_ID = 'yuan-home';
 const DC = {
 '2026-11-02':{am:'호상요구르트',lunch:'수수밥, 근대맑은국, 소불고기, 애호박나물, 배추김치',pm:'찐감자, 결명자차'},
 '2026-11-03':{am:'배, 우유',lunch:'흑미밥, 돈육청국장국, 달걀말이, 느타리버섯볶음, 배추김치',pm:'치즈주먹밥'},
@@ -290,7 +274,7 @@ const DC = {
 '2026-11-28':{am:'두유미숫가루',lunch:'오므라이스, 부추장국, 배추김치',pm:''},
 '2026-11-30':{am:'호상요구르트',lunch:'찹쌀현미밥, 소고기무국, 두부구이*양념장, 비타민나물, 배추김치',pm:'찐감자, 메밀차'}
 };
-/* ===== 어린이집 식단 (12월~) : 매달 아래 따옴표 사이에 '날짜 | 오전간식 | 점심 | 오후간식' 줄을 추가하세요 ===== */
+/* ===== 어린이집 식단 (12월~): 매달 아래 DC_TEXT 따옴표 안에 '날짜 | 오전간식 | 점심 | 오후간식' 줄을 추가 ===== */
 const DC_TEXT = `
 12/1 | 단감, 우유 | 찹쌀현미밥, 시래기된장국, 돈육찹스테이크, 애호박나물, 배추김치 | 김가루주먹밥
 12/2 | 크림스프 | 닭살하이라이스, 코울슬로, 배추김치, 바나나1/3 | 찐빵, 우유
@@ -436,7 +420,6 @@ const SHELF = {
 const CAT_EMO = {'유제품':'🥛','달걀·두부':'🥚','육류':'🥩','해산물':'🐟','채소':'🥦','과일':'🍎','빵·곡류':'🍞','간식':'🍪','건어물·양념':'🧂','이유식':'🍼','기타':'📦'};
 const QUICK = ['우유','요거트','치즈','달걀','두부','소고기','닭고기','돼지고기','대구','연어','애호박','당근','양파','감자','고구마','브로콜리','시금치','바나나','사과','귤','딸기','식빵','이유식 큐브'];
 
-/* ================= 상태 & 저장 ================= */
 const KEY='babyFridgeDashboard_v1', DEVKEY='babyFridgeDevice_v1', PREKEY='babyFridgePreCloud_v1';
 const SYNC_MAPS=['plans','dcEdit','shopChecked'];
 function defState(){return {items:[],plans:{},dcEdit:{},shopChecked:{},settings:{name:'유안이',birth:'',satAttend:false,warn:3,allergies:[]}};}
@@ -445,7 +428,6 @@ let DEV=(()=>{try{return JSON.parse(localStorage.getItem(DEVKEY))||{};}catch(e){
 function saveDev(){localStorage.setItem(DEVKEY,JSON.stringify(DEV));}
 function save(){localStorage.setItem(KEY,JSON.stringify(S)); if(cloud.ready) schedulePush();}
 
-/* ================= ☁️ Firebase 가족 공유 ================= */
 const cloud={on:!!FIREBASE_CONFIG,ready:false,user:null,ref:null,unsub:null,base:null,timer:null,state:'local'};
 const clone=o=>JSON.parse(JSON.stringify(o));
 function itemsMap(arr){const m={};(arr||[]).forEach(it=>m[it.id]=it);return m;}
@@ -488,11 +470,11 @@ function cloudInit(){
     cloud.user=u; if(cloud.unsub){cloud.unsub();cloud.unsub=null;} cloud.ready=false;
     if(!u){gate('가족 공유 데이터를 보려면 로그인해 주세요.',true);return;}
     gate('☁️ 가족 데이터 불러오는 중…',false);
-    if(!localStorage.getItem(PREKEY)) localStorage.setItem(PREKEY,JSON.stringify(S)); // 공유 전 이 기기 데이터 보관
+    if(!localStorage.getItem(PREKEY)) localStorage.setItem(PREKEY,JSON.stringify(S));
     let first=true;
     cloud.unsub=cloud.ref.onSnapshot({includeMetadataChanges:false},snap=>{
       if(!snap.exists){
-        if(snap.metadata.fromCache) return;            // 서버 확인 전에는 만들지 않음
+        if(snap.metadata.fromCache) return;
         pruneOld();
         cloud.ref.set(snapshotOf(S)).then(()=>toast('☁️ 가족 공유 저장소를 새로 만들었어요')).catch(e=>onCloudErr(e,u));
         return;
@@ -534,13 +516,12 @@ function mergePreCloud(){
 }
 function renderCloudBox(){
   const b=document.getElementById('cloudBox');
-  if(!cloud.on){b.innerHTML='지금은 <b>이 기기에만</b> 저장돼요. 가족 공유를 쓰려면 파일 맨 위 <code>FIREBASE_CONFIG</code>에 Firebase 설정을 넣어 주세요.';return;}
+  if(!cloud.on){b.innerHTML='지금은 <b>이 기기에만</b> 저장돼요.';return;}
   const u=cloud.user;
-  b.innerHTML=`<div style="margin-bottom:8px">✅ 로그인: <b>${esc(u?u.email:'-')}</b><br>입력한 내용은 같은 규칙에 등록된 가족 계정 모든 기기에 자동으로 맞춰져요.</div>
+  b.innerHTML=`<div style="margin-bottom:8px">✅ 로그인: <b>${esc(u?u.email:'-')}</b><br>입력한 내용은 등록된 가족 계정의 모든 기기에 자동으로 맞춰져요.</div>
    <div class="row"><button class="b s" onclick="login()">다른 계정으로 로그인</button><button class="b s" onclick="logout()">로그아웃</button><button class="b s m" onclick="mergePreCloud()">이 기기의 공유 전 재료 합치기</button></div>`;
 }
 
-/* ================= 날짜 유틸 ================= */
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);};
@@ -553,7 +534,6 @@ const md=s=>{const d=parse(s);return `${d.getMonth()+1}/${d.getDate()}(${WD[d.ge
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const v=id=>document.getElementById(id).value;
 
-/* ================= 어린이집 식단 일괄 입력 ================= */
 function parseDCLines(text){
   const now=new Date(),ok={},bad=[];
   for(const raw of text.split(/\r?\n/)){
@@ -580,7 +560,6 @@ function bulkImportDC(){
   else toast('형식을 확인해 주세요: 날짜 | 오전간식 | 점심 | 오후간식');
 }
 
-/* ================= 냉장고 ================= */
 function lookup(name){
   name=(name||'').trim(); if(!name) return null;
   if(SHELF[name]) return name;
@@ -670,7 +649,6 @@ function itemHTML(it){
    <div class="ac"><button title="1개 사용" onclick="useOne('${it.id}')">−1</button><button title="수정" onclick="editItem('${it.id}')">✏️</button><button title="삭제" onclick="delItem('${it.id}')">🗑️</button></div></div>`;
 }
 
-/* ================= 식단 엔진 ================= */
 const ALL_ING=[...new Set([...R.flatMap(r=>r.i),...Object.keys(ALIAS)])].filter(x=>x!=='쌀');
 function tokens(t){return (t||'').split(/[,·\/\n]/).map(x=>x.replace(/[①-⑳0-9*]/g,'').trim()).filter(Boolean);}
 function detectIng(text){
@@ -770,7 +748,6 @@ function editDC(d){
 }
 function saveDC(d){S.dcEdit[d]={am:v('dA'),lunch:v('dL'),pm:v('dP')};delete S.plans[d];ensureWeek(mondayOf(d));save();closeModal();renderAll();toast('저장했어요. 그날 집 식단을 다시 맞췄어요');}
 
-/* ================= 렌더링 ================= */
 let curWeek=mondayOf(today());
 function moveWeek(n){curWeek=addDays(curWeek,n);renderPlan();renderShop();}
 function slotHTML(d,sl){
@@ -843,7 +820,6 @@ function toggleAlg(i,on){const a=S.settings.allergies;if(on&&!a.includes(i))a.pu
 function renderAll(){renderHeader();renderAlert();renderFridge();renderToday();renderPlan();renderShop();}
 function go(t){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='tab-'+t));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='set')renderSettings();window.scrollTo(0,0);}
 
-/* ================= 기타 ================= */
 function openModal(h){document.getElementById('mbox').innerHTML=h;document.getElementById('modal').classList.add('on');}
 function closeModal(){document.getElementById('modal').classList.remove('on');}
 let tt;function toast(m){const e=document.getElementById('toast');e.textContent=m;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',2200);}
@@ -864,7 +840,6 @@ function loadSample(){
 window.addEventListener('online',()=>{if(cloud.ready)setSync('ok');});
 window.addEventListener('offline',()=>{if(cloud.ready)setSync('off');});
 
-/* ================= 시작 ================= */
 initForm();
 if(cloud.on && window.firebase){ cloudInit(); }
 else { if(cloud.on) toast('Firebase를 불러오지 못해 이 기기 저장 모드로 열었어요'); cloud.on=false; setSync('local'); renderAll(); notifyCheck(); }
